@@ -4,7 +4,7 @@ const fs = require('fs');
 
 async function saveBoundariesWithinToCSV(osmRelationID) {
     console.log(`Query overpass for boundaries within r${osmRelationID}`);
-    const overpassUrl = 'http://overpass-api.de/api/interpreter';
+    const overpassUrl = 'https://overpass-api.de/api/interpreter';
     const relationid = Number(osmRelationID) + 3600000000;
     const query =
 `[timeout:180][out:csv(::id,::type,type,wikidata,wikipedia,admin_level,boundary,name,"name:en",fixme,alt_name,official_name,short_name,old_name,place,border_type,count_admin_centre;true;',')];
@@ -29,7 +29,8 @@ out;`;
     try {
         const response = await axios.post(overpassUrl, qs.stringify({ data: query }), {
             headers: {
-                'Content-Type': 'application/x-www-form-urlencoded'
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'User-Agent': 'wikidata-qa/1.0 (https://github.com/ZeLonewolf/wikidata-qa)'
             }
         });
         console.log(`Received ${response.data.length} bytes from Overpass`);
