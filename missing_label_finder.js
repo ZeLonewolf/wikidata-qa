@@ -15,7 +15,12 @@ const queryWikidata = async () => {
     const url = `https://query.wikidata.org/sparql?format=json&query=${encodeURIComponent(query)}`;
 
     try {
-        const response = await axios.get(url);
+        const response = await axios.get(url, {
+            headers: {
+                'Accept': 'application/sparql-results+json',
+                'User-Agent': 'wikidata-qa/1.0 (https://github.com/ZeLonewolf/wikidata-qa)'
+            }
+        });
         return response.data.results.bindings;
     } catch (error) {
         console.error('Error querying Wikidata:', error);

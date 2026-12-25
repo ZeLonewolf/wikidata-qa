@@ -16,7 +16,10 @@ async function fetchUSStates() {
   try {
     const response = await axios.get(url, {
       params: { query },
-      headers: { 'Accept': 'application/sparql-results+json' }
+      headers: {
+        'Accept': 'application/sparql-results+json',
+        'User-Agent': 'wikidata-qa/1.0 (https://github.com/ZeLonewolf/wikidata-qa)'
+      }
     });
 
     if (response.data && response.data.results && response.data.results.bindings) {
@@ -30,7 +33,7 @@ async function fetchUSStates() {
     }
   } catch (error) {
     console.error('Error fetching data:', error);
-    return [];
+    throw error;
   }
 }
 
