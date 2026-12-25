@@ -26,20 +26,31 @@ convert relation ::=::, ::id=id(),
 );
 
 out;`;
-    try {
-        const response = await axios.post(overpassUrl, qs.stringify({ data: query }), {
-            headers: {
-                'Content-Type': 'application/x-www-form-urlencoded',
-                'User-Agent': 'wikidata-qa/1.0 (https://github.com/ZeLonewolf/wikidata-qa)'
+    const maxAttempts = 5;
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        try {
+            const response = await axios.post(overpassUrl, qs.stringify({ data: query }), {
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'User-Agent': 'wikidata-qa/1.0 (https://github.com/ZeLonewolf/wikidata-qa)'
+                }
+            });
+            console.log(`Received ${response.data.length} bytes from Overpass`);
+            saveToFile(osmRelationID, response.data);
+            console.log(`Saved overpass results for boundaries within r${osmRelationID}`);
+            return;
+        } catch (error) {
+            const status = error.response ? error.response.status : null;
+            const retryable = !status || status === 429 || status >= 500;
+            console.error(`Error fetching data (attempt ${attempt}/${maxAttempts}):`, error.response ? error.response.data : error);
+            if (!retryable || attempt === maxAttempts) {
+                throw error;
             }
-        });
-        console.log(`Received ${response.data.length} bytes from Overpass`);
-        saveToFile(osmRelationID, response.data);
-    } catch (error) {
-        console.error('Error fetching data:', error.response ? error.response.data : error);
-        throw error;
+            const delayMs = 5000 * Math.pow(2, attempt - 1) + Math.floor(Math.random() * 2000);
+            console.log(`Retrying Overpass query in ${delayMs}ms...`);
+            await new Promise(resolve => setTimeout(resolve, delayMs));
+        }
     }
-    console.log(`Saved overpass results for boundaries within r${osmRelationID}`);
 }
 
 // Function to save data to a CSV file
