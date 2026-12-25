@@ -41,6 +41,7 @@ async function processOneState(stateName) {
 
   } catch (error) {
     console.error('Error processing states:', error);
+    throw error;
   }
 }
 

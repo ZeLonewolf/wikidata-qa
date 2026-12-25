@@ -36,6 +36,7 @@ out;`;
         saveToFile(osmRelationID, response.data);
     } catch (error) {
         console.error('Error fetching data:', error.response ? error.response.data : error);
+        throw error;
     }
     console.log(`Saved overpass results for boundaries within r${osmRelationID}`);
 }
