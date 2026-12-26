@@ -9,8 +9,7 @@ const OVERPASS_ENDPOINTS = [
     'https://overpass-api.de/api/interpreter',
     'https://overpass.private.coffee/api/interpreter',
     'https://overpass.kumi.systems/api/interpreter',
-    'https://maps.vk.com/osm/tools/overpass/api/interpreter',
-    'https://ovp.dresel.systems/api-na/interpreter'
+    'https://maps.vk.com/osm/tools/overpass/api/interpreter'
 ];
 
 function isOverpassCsv(data) {
